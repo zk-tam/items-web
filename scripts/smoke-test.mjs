@@ -45,16 +45,17 @@ try {
     const artistId = artist.rows[0].id;
     const artistImagePath = `audit/${token}-artist.jpg`;
     const artistVideoPath = `audit/${token}-artist.mp4`;
+    const artistMovPath = `audit/${token}-artist.mov`;
     await client.query(
       `insert into artist_media (artist_id, storage_path, media_type, mime_type, alt_text, sort_order)
-       values ($1, $2, 'image', 'image/jpeg', 'Artist portrait detail', 1), ($1, $3, 'video', 'video/mp4', 'Artist video', 0)`,
-      [artistId, artistImagePath, artistVideoPath]
+       values ($1, $2, 'image', 'image/jpeg', 'Artist portrait detail', 1), ($1, $3, 'video', 'video/mp4', 'Artist video', 0), ($1, $4, 'video', 'video/quicktime', 'Artist MOV source', 2)`,
+      [artistId, artistImagePath, artistVideoPath, artistMovPath]
     );
     const orderedArtistMedia = await client.query(
       `select storage_path, media_type, mime_type, alt_text, sort_order from artist_media where artist_id = $1 order by sort_order`,
       [artistId]
     );
-    if (orderedArtistMedia.rows.length !== 2 || orderedArtistMedia.rows[0]?.storage_path !== artistVideoPath || orderedArtistMedia.rows[1]?.alt_text !== "Artist portrait detail") {
+    if (orderedArtistMedia.rows.length !== 3 || orderedArtistMedia.rows[0]?.storage_path !== artistVideoPath || orderedArtistMedia.rows[1]?.alt_text !== "Artist portrait detail" || orderedArtistMedia.rows[2]?.mime_type !== "video/quicktime") {
       throw new Error("Artist media order, type, or alt text did not persist correctly.");
     }
     const item = await client.query(
@@ -88,16 +89,17 @@ try {
     const firstImagePath = `audit/${token}-first.jpg`;
     const secondImagePath = `audit/${token}-second.jpg`;
     const videoPath = `audit/${token}-video.mp4`;
+    const movPath = `audit/${token}-video.mov`;
     await client.query(
       `insert into item_media (item_id, storage_path, media_type, mime_type, alt_text, sort_order)
-       values ($1, $2, 'image', 'image/jpeg', 'First image', 1), ($1, $3, 'image', 'image/jpeg', 'Second image', 0), ($1, $4, 'video', 'video/mp4', 'Item video', 2)`,
-      [itemId, firstImagePath, secondImagePath, videoPath]
+       values ($1, $2, 'image', 'image/jpeg', 'First image', 1), ($1, $3, 'image', 'image/jpeg', 'Second image', 0), ($1, $4, 'video', 'video/mp4', 'Item video', 2), ($1, $5, 'video', 'video/quicktime', 'Item MOV source', 3)`,
+      [itemId, firstImagePath, secondImagePath, videoPath, movPath]
     );
     const orderedImages = await client.query(
       `select storage_path, media_type, mime_type, alt_text, sort_order from item_media where item_id = $1 order by sort_order`,
       [itemId]
     );
-    if (orderedImages.rows.length !== 3 || orderedImages.rows[0]?.storage_path !== secondImagePath || orderedImages.rows[1]?.alt_text !== "First image" || orderedImages.rows[2]?.media_type !== "video" || orderedImages.rows[2]?.mime_type !== "video/mp4") {
+    if (orderedImages.rows.length !== 4 || orderedImages.rows[0]?.storage_path !== secondImagePath || orderedImages.rows[1]?.alt_text !== "First image" || orderedImages.rows[2]?.media_type !== "video" || orderedImages.rows[2]?.mime_type !== "video/mp4" || orderedImages.rows[3]?.mime_type !== "video/quicktime") {
       throw new Error("Item media order, type, or alt text did not persist correctly.");
     }
     const order = await client.query(

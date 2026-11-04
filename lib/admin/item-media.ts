@@ -1,14 +1,18 @@
 export const MAX_ITEM_MEDIA = 30;
 export const MAX_ITEM_MEDIA_ALT_LENGTH = 250;
 export const MAX_ITEM_IMAGE_BYTES = 8 * 1024 * 1024;
-export const MAX_ITEM_VIDEO_BYTES = 500 * 1024 * 1024;
+// Source videos are uploaded directly from the admin browser. Keep the cap
+// conservative so a collection of originals cannot consume the bucket before
+// a dedicated transcoding pipeline is introduced.
+export const MAX_ITEM_VIDEO_BYTES = 100 * 1024 * 1024;
 
 export const itemMediaMimeTypes = {
   "image/jpeg": { kind: "image", extension: "jpg", maxBytes: MAX_ITEM_IMAGE_BYTES },
   "image/png": { kind: "image", extension: "png", maxBytes: MAX_ITEM_IMAGE_BYTES },
   "image/webp": { kind: "image", extension: "webp", maxBytes: MAX_ITEM_IMAGE_BYTES },
   "image/gif": { kind: "image", extension: "gif", maxBytes: MAX_ITEM_IMAGE_BYTES },
-  "video/mp4": { kind: "video", extension: "mp4", maxBytes: MAX_ITEM_VIDEO_BYTES }
+  "video/mp4": { kind: "video", extension: "mp4", maxBytes: MAX_ITEM_VIDEO_BYTES },
+  "video/quicktime": { kind: "video", extension: "mov", maxBytes: MAX_ITEM_VIDEO_BYTES }
 } as const;
 
 export type ItemMediaKind = "image" | "video";
@@ -34,7 +38,7 @@ export function isDirectItemMediaPath(path: string) {
 }
 
 export function isDirectCatalogMediaPath(area: CatalogMediaArea, path: string) {
-  return new RegExp(`^${area}\\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(?:jpg|png|webp|gif|mp4)$`, "i").test(path);
+  return new RegExp(`^${area}\\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(?:jpg|png|webp|gif|mp4|mov)$`, "i").test(path);
 }
 
 export function validateItemMediaUploadRequest(value: unknown): ItemMediaUploadRequest & { mimeType: ItemMediaMimeType } {
@@ -48,7 +52,7 @@ export function validateItemMediaUploadRequest(value: unknown): ItemMediaUploadR
     throw new Error("Media upload details are invalid.");
   }
   if (size > itemMediaMimeTypes[mimeType].maxBytes) {
-    const label = itemMediaMimeTypes[mimeType].kind === "video" ? "MP4 videos" : "Images";
+    const label = itemMediaMimeTypes[mimeType].kind === "video" ? "Videos" : "Images";
     const maximum = itemMediaMimeTypes[mimeType].maxBytes / (1024 * 1024);
     throw new Error(`${label} must be ${maximum} MB or smaller.`);
   }

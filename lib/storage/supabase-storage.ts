@@ -104,7 +104,7 @@ export class SupabaseStorageProvider implements StorageProvider {
   async createSignedCatalogMediaUpload(area: StorageArea, mimeType: string) {
     const type = getItemMediaMimeType(mimeType);
     if (!type) {
-      throw new Error("Media must be JPEG, PNG, WebP, GIF, or MP4.");
+      throw new Error("Media must be JPEG, PNG, WebP, GIF, MOV, or MP4.");
     }
 
     const path = `${area}/${randomUUID()}.${itemMediaMimeTypes[type].extension}`;

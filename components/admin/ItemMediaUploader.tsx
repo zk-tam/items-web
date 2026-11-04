@@ -180,12 +180,12 @@ export const ItemMediaUploader = forwardRef<ItemMediaUploaderHandle, ItemMediaUp
     for (const file of selectedFiles) {
       const mimeType = getItemMediaMimeType(file.type);
       if (!mimeType) {
-        setError("Use JPEG, PNG, WebP, GIF, or MP4 files.");
+        setError("Use JPEG, PNG, WebP, GIF, MOV, or MP4 files.");
         return;
       }
       if (file.size === 0 || file.size > itemMediaMimeTypes[mimeType].maxBytes) {
         const maximum = itemMediaMimeTypes[mimeType].maxBytes / (1024 * 1024);
-        setError(`${itemMediaMimeTypes[mimeType].kind === "video" ? "MP4 videos" : "Images"} must be ${maximum} MB or smaller.`);
+        setError(`${itemMediaMimeTypes[mimeType].kind === "video" ? "Videos" : "Images"} must be ${maximum} MB or smaller.`);
         return;
       }
       accepted.push(file);
@@ -337,10 +337,10 @@ export const ItemMediaUploader = forwardRef<ItemMediaUploaderHandle, ItemMediaUp
 
   return (
     <section className="grid gap-4" aria-labelledby={`${area}-media-heading`}>
-      <input ref={fileInputRef} id={inputId} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4" onChange={handleInputChange} className="sr-only" />
+      <input ref={fileInputRef} id={inputId} type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,.mp4,.mov" onChange={handleInputChange} className="sr-only" />
       <div>
         <h2 id={`${area}-media-heading`} className="font-bold">{heading}</h2>
-        <p className="mt-1 text-sm">Add up to {MAX_ITEM_MEDIA} images, GIFs, or MP4 videos. Uploads go directly to storage; reorder with the arrows.{area === "items" ? " The first file is the product cover." : " Gallery media appears after the artist profile image."}</p>
+        <p className="mt-1 text-sm">Add up to {MAX_ITEM_MEDIA} images, GIFs, MOV, or MP4 videos. Uploads go directly to storage; reorder with the arrows.{area === "items" ? " The first file is the product cover." : " Gallery media appears after the artist profile image."}</p>
       </div>
       <div
         onDragOver={(event) => { event.preventDefault(); setIsDragging(true); }}
@@ -351,7 +351,7 @@ export const ItemMediaUploader = forwardRef<ItemMediaUploaderHandle, ItemMediaUp
         <div className="grid justify-items-center gap-2">
           <ImagePlus aria-hidden className="h-7 w-7" />
           <p className="font-bold">Drop media here</p>
-          <p className="text-sm">Images and GIFs up to 8 MB · MP4 videos up to 500 MB</p>
+          <p className="text-sm">Images and GIFs up to 8 MB · MOV and MP4 videos up to 100 MB</p>
           <label htmlFor={inputId} className="cursor-pointer border border-items-blue px-4 py-2 font-bold hover:bg-items-blue hover:text-items-white">Choose media</label>
         </div>
       </div>

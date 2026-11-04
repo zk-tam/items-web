@@ -72,12 +72,17 @@ describe("admin form validation", () => {
     expect(() => parseArtistMediaOrder(JSON.stringify([
       { kind: "new", storagePath: artistPath.replace("artists/", "items/"), mediaType: "video", mimeType: "video/mp4" }
     ]))).toThrow("invalid");
+    expect(parseArtistMediaOrder(JSON.stringify([
+      { kind: "new", storagePath: artistPath.replace(".mp4", ".mov"), mediaType: "video", mimeType: "video/quicktime", altText: "MOV studio video" }
+    ]))).toEqual([
+      { kind: "new", storagePath: artistPath.replace(".mp4", ".mov"), mediaType: "video", mimeType: "video/quicktime", altText: "MOV studio video" }
+    ]);
   });
 
   it("accepts supported GIF/MP4 uploads and enforces their size limits", () => {
     expect(validateItemMediaUploadRequest({ name: "loop.gif", mimeType: "image/gif", size: 1024 })).toMatchObject({ mimeType: "image/gif" });
     expect(validateItemMediaUploadRequest({ name: "lookbook.mp4", mimeType: "video/mp4", size: 1024 })).toMatchObject({ mimeType: "video/mp4" });
-    expect(() => validateItemMediaUploadRequest({ name: "clip.mov", mimeType: "video/quicktime", size: 1024 })).toThrow("invalid");
-    expect(() => validateItemMediaUploadRequest({ name: "too-large.mp4", mimeType: "video/mp4", size: 501 * 1024 * 1024 })).toThrow("500 MB");
+    expect(validateItemMediaUploadRequest({ name: "clip.mov", mimeType: "video/quicktime", size: 1024 })).toMatchObject({ mimeType: "video/quicktime" });
+    expect(() => validateItemMediaUploadRequest({ name: "too-large.mp4", mimeType: "video/mp4", size: 101 * 1024 * 1024 })).toThrow("100 MB");
   });
 });

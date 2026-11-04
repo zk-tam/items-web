@@ -56,7 +56,7 @@ create table if not exists artist_media (
   media_type text not null check (media_type in ('image', 'video')),
   mime_type text not null check (
     (media_type = 'image' and mime_type in ('image/jpeg', 'image/png', 'image/webp', 'image/gif'))
-    or (media_type = 'video' and mime_type = 'video/mp4')
+    or (media_type = 'video' and mime_type in ('video/mp4', 'video/quicktime'))
   ),
   alt_text text,
   sort_order integer not null default 0,
@@ -107,7 +107,7 @@ create table if not exists item_media (
   media_type text not null check (media_type in ('image', 'video')),
   mime_type text not null check (
     (media_type = 'image' and mime_type in ('image/jpeg', 'image/png', 'image/webp', 'image/gif'))
-    or (media_type = 'video' and mime_type = 'video/mp4')
+    or (media_type = 'video' and mime_type in ('video/mp4', 'video/quicktime'))
   ),
   alt_text text,
   sort_order integer not null default 0,
@@ -264,7 +264,7 @@ create trigger site_settings_set_updated_at before update on site_settings for e
 
 -- Supabase Storage is intentionally the only Supabase-specific resource.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('catalog-images', 'catalog-images', true, 524288000, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4']::text[])
+values ('catalog-images', 'catalog-images', true, 104857600, array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime']::text[])
 on conflict (id) do update
 set public = true,
     file_size_limit = excluded.file_size_limit,
