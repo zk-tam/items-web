@@ -38,7 +38,7 @@ export function ProductDetail({ product, artists }: ProductDetailProps) {
           <div className="space-y-5">
             <p className="text-[13px] font-medium">Size: {product.size}</p>
             <div className="space-y-2">
-              <WhatsappOrderButton />
+              <WhatsappOrderButton itemName={product.name} orderMessage={product.orderMessage} />
               <AddToCartButton product={product} />
             </div>
           </div>

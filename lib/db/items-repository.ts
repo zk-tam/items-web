@@ -243,7 +243,7 @@ function mapItem(row: ItemRow): Product {
       mimeType: media.mimeType,
       sortOrder: media.sortOrder
     })),
-    orderMessage: row.orderMessage ?? `Hello ITEMS, I want to order ${row.name} by ${artistName}.`,
+    orderMessage: row.orderMessage ?? "",
     isPublished: row.isPublished,
     archivedAt: row.archivedAt?.toISOString() ?? null,
     sortOrder: row.sortOrder ?? undefined

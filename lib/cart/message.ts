@@ -13,3 +13,10 @@ export function cartCheckoutMessage(items: CheckoutCartItem[]) {
 export function cartCheckoutWhatsappUrl(items: CheckoutCartItem[]) {
   return `http://wa.me/60176226280?text=${encodeURIComponent(cartCheckoutMessage(items))}`;
 }
+
+export function itemOrderWhatsappUrl(itemName: string, customMessage?: string | null) {
+  const message = customMessage?.trim()
+    ? customMessage
+    : cartCheckoutMessage([{ name: itemName, quantity: 1 }]);
+  return `http://wa.me/60176226280?text=${encodeURIComponent(message)}`;
+}
