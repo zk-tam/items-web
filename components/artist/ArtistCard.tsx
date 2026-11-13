@@ -37,36 +37,38 @@ export function ArtistCard({ artist, priority = false }: ArtistCardProps) {
           </div>
         </Link>
 
-        <div className="pt-4">
-          <Link
-            href={href}
-            className="block min-w-0 text-[20px] font-heavy leading-tight hover:text-items-blueHover lg:text-[16px]"
-            onFocus={() => router.prefetch(href)}
-            onMouseEnter={() => router.prefetch(href)}
-            prefetch
-          >
-            {artist.name}
-          </Link>
+        <div data-grid-summary>
+          <div className="pt-4">
+            <Link
+              href={href}
+              className="block min-w-0 text-[20px] font-heavy leading-tight hover:text-items-blueHover lg:text-[16px]"
+              onFocus={() => router.prefetch(href)}
+              onMouseEnter={() => router.prefetch(href)}
+              prefetch
+            >
+              {artist.name}
+            </Link>
 
-          <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 text-[16px] font-black leading-tight lg:text-[12px]">
-            {artist.role ? (
-              <Link
-                href={href}
-                className="min-w-0 hover:text-items-blueHover"
-                onFocus={() => router.prefetch(href)}
-                onMouseEnter={() => router.prefetch(href)}
-                prefetch
-              >
-                {artist.role}
-              </Link>
-            ) : (
-              <span aria-hidden="true" />
-            )}
-            <PlusMinusIconButton
-              label={`${expanded ? "Collapse" : "Expand"} ${artist.name} details`}
-              onClick={() => setExpanded((current) => !current)}
-              open={expanded}
-            />
+            <div className="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 text-[16px] font-black leading-tight lg:text-[12px]">
+              {artist.role ? (
+                <Link
+                  href={href}
+                  className="min-w-0 hover:text-items-blueHover"
+                  onFocus={() => router.prefetch(href)}
+                  onMouseEnter={() => router.prefetch(href)}
+                  prefetch
+                >
+                  {artist.role}
+                </Link>
+              ) : (
+                <span aria-hidden="true" />
+              )}
+              <PlusMinusIconButton
+                label={`${expanded ? "Collapse" : "Expand"} ${artist.name} details`}
+                onClick={() => setExpanded((current) => !current)}
+                open={expanded}
+              />
+            </div>
           </div>
         </div>
 

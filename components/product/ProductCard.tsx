@@ -44,18 +44,20 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
           </div>
         </Link>
 
-        <div className="grid min-h-[52px] grid-cols-[minmax(0,1fr)_auto] items-start gap-4 pt-4 text-[16px] font-black leading-tight lg:min-h-[44px] lg:text-[12px]">
-          <div className="min-w-0">
-            <Link href={href} className="block hover:text-items-blueHover" onFocus={() => router.prefetch(href)} onMouseEnter={() => router.prefetch(href)} prefetch>
-              {product.name} | {product.artistName}
-            </Link>
-            {prices.length > 0 && <p className="mt-1 text-[13px] font-medium lg:text-[10px]">{prices.join(" / ")}</p>}
+        <div data-grid-summary>
+          <div className="grid min-h-[52px] grid-cols-[minmax(0,1fr)_auto] items-start gap-4 pt-4 text-[16px] font-black leading-tight lg:min-h-[44px] lg:text-[12px]">
+            <div className="min-w-0">
+              <Link href={href} className="block hover:text-items-blueHover" onFocus={() => router.prefetch(href)} onMouseEnter={() => router.prefetch(href)} prefetch>
+                {product.name} | {product.artistName}
+              </Link>
+              {prices.length > 0 && <p className="mt-1 text-[13px] font-medium lg:text-[10px]">{prices.join(" / ")}</p>}
+            </div>
+            <PlusMinusIconButton
+              label={`${expanded ? "Collapse" : "Expand"} ${product.name} details`}
+              onClick={() => setExpanded((current) => !current)}
+              open={expanded}
+            />
           </div>
-          <PlusMinusIconButton
-            label={`${expanded ? "Collapse" : "Expand"} ${product.name} details`}
-            onClick={() => setExpanded((current) => !current)}
-            open={expanded}
-          />
         </div>
 
         <ExpandableCardDetails open={expanded} className="text-[15px] font-medium leading-snug lg:text-[10px]">
