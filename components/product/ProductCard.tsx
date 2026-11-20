@@ -35,12 +35,24 @@ export function ProductCard({ product, priority = false }: ProductCardProps) {
                 src={media.src}
                 alt={media.alt}
                 fill
+                unoptimized={media.mimeType === "image/gif" || /\.gif(?:[?#]|$)/i.test(media.src)}
                 loading={priority ? "eager" : "lazy"}
                 sizes="(max-width: 768px) 100vw, 25vw"
                 className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
             )}
-            {media?.mediaType === "video" && <video src={media.src} muted playsInline preload="metadata" className="h-full w-full object-cover" aria-label={media.alt || `${product.name} video`} />}
+            {media?.mediaType === "video" && (
+              <video
+                src={media.src}
+                autoPlay
+                loop
+                muted
+                playsInline
+                preload="auto"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                aria-label={media.alt || `${product.name} video`}
+              />
+            )}
           </div>
         </Link>
 
