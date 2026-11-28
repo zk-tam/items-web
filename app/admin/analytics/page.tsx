@@ -53,16 +53,16 @@ export default async function AnalyticsPage({ searchParams }: AnalyticsPageProps
   return (
     <>
       <AdminHeader admin={admin} />
-      <main className="mx-auto max-w-6xl px-6 py-10 lg:px-10">
+      <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-10 lg:px-10">
         <p className="text-sm font-bold uppercase">User analysis</p>
         <h1 className="text-4xl font-black">Analytics</h1>
 
-        <section aria-labelledby="analytics-range" className="mt-8 border-y border-items-lineSoft py-4">
+        <section aria-labelledby="analytics-range" className="mt-5 border-y border-items-lineSoft py-3 sm:mt-8 sm:py-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 id="analytics-range" className="font-black">Date range</h2>
             <p className="text-sm tabular-nums">{rangeLabel} MYT</p>
           </div>
-          <div className="mt-3 flex flex-wrap items-start gap-2">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-start">
             {[{ value: "24h", label: "Last 24 hours" }, ...ANALYTICS_DAY_PRESETS.map((days) => ({
               value: `${days}d`, label: `Last ${days} days`
             }))].map(({ value, label }) => (
@@ -71,7 +71,7 @@ export default async function AnalyticsPage({ searchParams }: AnalyticsPageProps
                 href={value === "24h" ? "/admin/analytics" : `/admin/analytics?range=${value}`}
                 scroll={false}
                 aria-current={range.selection === value ? "true" : undefined}
-                className="rounded-button border border-items-lineSoft px-3 py-2 text-sm font-bold hover:border-items-blue aria-[current=true]:border-items-blue aria-[current=true]:bg-items-blue aria-[current=true]:text-items-white"
+                className="flex min-h-11 items-center justify-center rounded-button border border-items-lineSoft px-3 py-2 text-sm font-bold hover:border-items-blue aria-[current=true]:border-items-blue aria-[current=true]:bg-items-blue aria-[current=true]:text-items-white"
               >
                 {label}
               </Link>
@@ -80,12 +80,7 @@ export default async function AnalyticsPage({ searchParams }: AnalyticsPageProps
           </div>
         </section>
 
-        <section className="mt-8 grid gap-5 md:grid-cols-2">
-          <div className="border border-items-blue p-5"><p className="text-sm font-bold uppercase">Unique visitors</p><p className="mt-3 text-5xl font-black">{number(report.summary.uniqueVisitors)}</p></div>
-          <div className="border border-items-blue p-5"><p className="text-sm font-bold uppercase">Page views</p><p className="mt-3 text-5xl font-black">{number(report.summary.pageViews)}</p></div>
-        </section>
-
-        <AnalyticsTrafficChart key={`${range.from.getTime()}-${range.until.getTime()}`} points={report.traffic} hourly={report.hourly} />
+        <AnalyticsTrafficChart key={`${range.from.getTime()}-${range.until.getTime()}`} points={report.traffic} hourly={report.hourly} totals={report.summary} />
 
         <section className="mt-10">
           <h2 className="text-2xl font-black">Pages</h2>

@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type P
 import { trafficPaths } from "./analytics-traffic-paths";
 import styles from "./AnalyticsTrafficChart.module.css";
 import { ANALYTICS_TIME_ZONE } from "@/lib/analytics/definitions";
-import type { AnalyticsTrafficPoint } from "@/lib/analytics/repository";
+import type { AnalyticsReport, AnalyticsTrafficPoint } from "@/lib/analytics/repository";
 
 const time = new Intl.DateTimeFormat("en-GB", { timeZone: ANALYTICS_TIME_ZONE, hour: "2-digit", minute: "2-digit" });
 const date = new Intl.DateTimeFormat("en-GB", { timeZone: ANALYTICS_TIME_ZONE, day: "numeric", month: "short" });
@@ -16,7 +16,13 @@ function tickStep(peak: number) {
   return ([1, 2, 5, 10].find((factor) => factor * magnitude >= target) ?? 10) * magnitude;
 }
 
-export function AnalyticsTrafficChart({ points, hourly }: { points: AnalyticsTrafficPoint[]; hourly: boolean }) {
+type TrafficChartProps = {
+  points: AnalyticsTrafficPoint[];
+  hourly: boolean;
+  totals: AnalyticsReport["summary"];
+};
+
+export function AnalyticsTrafficChart({ points, hourly, totals }: TrafficChartProps) {
   const fillId = useId();
   const peak = Math.max(0, ...points.map((point) => point.pageViews));
   const step = tickStep(peak);
@@ -30,23 +36,25 @@ export function AnalyticsTrafficChart({ points, hourly }: { points: AnalyticsTra
   const labelIndices = last > 1 ? [0, Math.round(last / 2), last] : [0, last];
 
   return (
-    <section aria-labelledby="traffic-heading" className={`${styles.chart} mt-6 rounded-item border border-items-lineSoft p-4 sm:p-6`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="traffic-heading" className="text-2xl font-black">Traffic over time</h2>
-          <p className="text-sm">{hourly ? "Hourly" : "Daily"} · Malaysia time</p>
-        </div>
-        <ul aria-label="Chart legend" className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
-          <li className="flex items-center gap-2">
+    <section aria-labelledby="traffic-heading" className={`${styles.chart} mt-4 rounded-item sm:mt-6 border border-items-lineSoft p-4 sm:p-6`}>
+      <h2 id="traffic-heading" className="text-2xl font-black">Traffic over time</h2>
+      <p className="text-sm">{hourly ? "Hourly" : "Daily"} · Malaysia time</p>
+      <dl aria-label="Totals for the selected range" className="mt-4 grid grid-cols-2 gap-3 border-t border-items-lineSoft pt-3 sm:flex sm:gap-12">
+        <div className="min-w-0">
+          <dt className="flex items-center gap-1.5 text-xs sm:text-sm">
             <svg aria-hidden className={styles.legendLine} viewBox="0 0 26 8"><path d="M2 4h22" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
             Page views
-          </li>
-          <li className="flex items-center gap-2">
-            <svg aria-hidden className={`${styles.legendLine} ${styles.visitorColor}`} viewBox="0 0 26 8"><path d="M2 4h22" stroke="currentColor" strokeWidth="2.5" strokeDasharray="5 5" strokeLinecap="round" /></svg>
+          </dt>
+          <dd className="break-words text-2xl font-black tabular-nums sm:text-3xl">{count.format(totals.pageViews)}</dd>
+        </div>
+        <div className={`${styles.visitorColor} min-w-0`}>
+          <dt className="flex items-center gap-1.5 text-xs sm:text-sm">
+            <svg aria-hidden className={styles.legendLine} viewBox="0 0 26 8"><path d="M2 4h22" stroke="currentColor" strokeWidth="2.5" strokeDasharray="5 5" strokeLinecap="round" /></svg>
             Unique visitors
-          </li>
-        </ul>
-      </div>
+          </dt>
+          <dd className="break-words text-2xl font-black tabular-nums sm:text-3xl">{count.format(totals.uniqueVisitors)}</dd>
+        </div>
+      </dl>
       {peak === 0 ? (
         <p className="py-12 text-center text-sm">No visits in this range.</p>
       ) : (

@@ -23,7 +23,7 @@ export function AnalyticsCustomRange({ active, fromDate, toDate }: CustomRangePr
         aria-controls="analytics-custom-dates"
         aria-current={active || undefined}
         onClick={() => setOpen(!open)}
-        className="inline-flex items-center gap-2 rounded-button border border-items-lineSoft px-3 py-2 text-sm font-bold hover:border-items-blue aria-[current=true]:border-items-blue aria-[current=true]:bg-items-blue aria-[current=true]:text-items-white"
+        className="col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-button border border-items-lineSoft px-3 py-2 text-sm font-bold hover:border-items-blue aria-[current=true]:border-items-blue aria-[current=true]:bg-items-blue aria-[current=true]:text-items-white"
       >
         <CalendarDays aria-hidden className="h-4 w-4" />
         Custom range
@@ -34,7 +34,7 @@ export function AnalyticsCustomRange({ active, fromDate, toDate }: CustomRangePr
         method="get"
         action="/admin/analytics"
         hidden={!open}
-        className="mt-2 basis-full"
+        className="col-span-2 mt-2 min-w-0 basis-full"
       >
         <div className="grid gap-3 sm:flex sm:items-end">
           <label className="grid gap-1 text-sm font-bold">
