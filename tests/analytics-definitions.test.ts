@@ -27,19 +27,52 @@ describe("analytics event handling", () => {
     expect(extractExternalReferrerHost("not a URL", "catalog.example")).toBeNull();
   });
 
-  it("filters known crawlers and reports default dates in Malaysia time", () => {
+  it("filters known crawlers", () => {
     expect(isKnownCrawler("Googlebot/2.1 (+http://www.google.com/bot.html)")).toBe(true);
     expect(isKnownCrawler("Mozilla/5.0")).toBe(false);
-    const range = getAnalyticsDateRange(undefined, undefined, new Date("2026-08-18T16:30:00.000Z"));
-    expect(range.fromDate).toBe("2026-07-21");
-    expect(range.toDate).toBe("2026-08-19");
-    expect(range.from.toISOString()).toBe("2026-07-20T16:00:00.000Z");
-    expect(range.until.toISOString()).toBe("2026-08-19T16:00:00.000Z");
   });
 
   it("accepts only two-letter country codes from the hosting provider", () => {
     expect(normalizeCountryCode("my")).toBe("MY");
     expect(normalizeCountryCode("MYS")).toBeNull();
     expect(normalizeCountryCode(null)).toBeNull();
+  });
+});
+
+describe("analytics date ranges", () => {
+  const now = new Date("2026-08-18T16:30:12.345Z");
+
+  it("defaults to exactly the preceding 24 hours across midnight in Malaysia", () => {
+    expect(getAnalyticsDateRange({}, now)).toEqual({
+      selection: "24h",
+      from: new Date("2026-08-17T16:30:12.345Z"),
+      until: now,
+      fromDate: "2026-08-18",
+      toDate: "2026-08-19"
+    });
+  });
+
+  it.each([["7d", "2026-08-13"], ["30d", "2026-07-21"], ["90d", "2026-05-22"]])(
+    "anchors the %s preset to today in Malaysia",
+    (preset, fromDate) => {
+      expect(getAnalyticsDateRange({ range: preset }, now)).toMatchObject({
+        selection: preset, fromDate, toDate: "2026-08-19", until: new Date("2026-08-19T16:00:00Z")
+      });
+    }
+  );
+
+  it("includes the full end date for a bookmarked custom range", () => {
+    expect(getAnalyticsDateRange({ from: "2026-07-31", to: "2026-07-31" }, now)).toMatchObject({
+      selection: "custom", from: new Date("2026-07-30T16:00:00Z"), until: new Date("2026-07-31T16:00:00Z")
+    });
+  });
+
+  it.each([
+    { from: "2026-02-30", to: "2026-03-01" },
+    { from: "2026-08-19", to: "2026-08-18" },
+    { from: "2025-08-18", to: "2026-08-19" },
+    { range: "unknown" }
+  ])("falls back to the last 24 hours for an invalid range", (params) => {
+    expect(getAnalyticsDateRange(params, now)).toEqual(getAnalyticsDateRange({}, now));
   });
 });

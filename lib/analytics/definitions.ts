@@ -14,7 +14,11 @@ export type AnalyticsPageViewInput = {
   referrer: string | null;
 };
 
+export const ANALYTICS_DAY_PRESETS = [7, 30, 90] as const;
+export const MAX_ANALYTICS_DAY_OFFSET = 365;
+
 export type AnalyticsDateRange = {
+  selection: "24h" | `${typeof ANALYTICS_DAY_PRESETS[number]}d` | "custom";
   from: Date;
   until: Date;
   fromDate: string;
@@ -37,7 +41,7 @@ function isValidDate(value: string) {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
-function addDays(value: string, days: number) {
+export function addAnalyticsDays(value: string, days: number) {
   const [year, month, day] = value.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day + days));
   return date.toISOString().slice(0, 10);
@@ -120,20 +124,37 @@ export function normalizeCountryCode(value: string | null) {
   return COUNTRY_CODE_PATTERN.test(countryCode) ? countryCode : null;
 }
 
-export function getAnalyticsDateRange(rawFrom?: string, rawTo?: string, now = new Date()): AnalyticsDateRange {
-  const defaultTo = dateInAnalyticsTimeZone(now);
-  const defaultFrom = addDays(defaultTo, -29);
-  const fromDate = rawFrom && isValidDate(rawFrom) ? rawFrom : defaultFrom;
-  const toDate = rawTo && isValidDate(rawTo) ? rawTo : defaultTo;
-
-  if (fromDate > toDate || fromDate < addDays(toDate, -365)) {
-    return getAnalyticsDateRange(undefined, undefined, now);
-  }
-
+function calendarRange(
+  selection: Exclude<AnalyticsDateRange["selection"], "24h">,
+  fromDate: string,
+  toDate: string
+): AnalyticsDateRange {
   return {
+    selection,
     from: new Date(`${fromDate}T00:00:00+08:00`),
-    until: new Date(`${addDays(toDate, 1)}T00:00:00+08:00`),
+    until: new Date(`${addAnalyticsDays(toDate, 1)}T00:00:00+08:00`),
     fromDate,
     toDate
   };
+}
+
+export function getAnalyticsDateRange(
+  params: { range?: string; from?: string; to?: string } = {},
+  now = new Date()
+): AnalyticsDateRange {
+  const today = dateInAnalyticsTimeZone(now);
+  const days = ANALYTICS_DAY_PRESETS.find((value) => params.range === `${value}d`);
+  if (days) return calendarRange(`${days}d`, addAnalyticsDays(today, 1 - days), today);
+
+  if (!params.range && (params.from || params.to)) {
+    const fromDate = params.from ?? addAnalyticsDays(today, -29);
+    const toDate = params.to ?? today;
+    if (isValidDate(fromDate) && isValidDate(toDate)
+      && fromDate <= toDate && fromDate >= addAnalyticsDays(toDate, -MAX_ANALYTICS_DAY_OFFSET)) {
+      return calendarRange("custom", fromDate, toDate);
+    }
+  }
+
+  const from = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  return { selection: "24h", from, until: now, fromDate: dateInAnalyticsTimeZone(from), toDate: today };
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminHeader } from "@/components/admin/AdminHeader";
-import { getAnalyticsDateRange } from "@/lib/analytics/definitions";
+import { AnalyticsCustomRange } from "@/components/admin/AnalyticsCustomRange";
+import { ANALYTICS_DAY_PRESETS, ANALYTICS_TIME_ZONE, getAnalyticsDateRange } from "@/lib/analytics/definitions";
 import { getAnalyticsReport } from "@/lib/analytics/repository";
 import { requireAdmin } from "@/lib/auth/admin";
 
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 type AnalyticsPageProps = {
   searchParams: Promise<{
+    range?: string | string[];
     from?: string | string[];
     to?: string | string[];
   }>;
@@ -16,14 +18,6 @@ type AnalyticsPageProps = {
 
 function firstValue(value: string | string[] | undefined) {
   return typeof value === "string" ? value : undefined;
-}
-
-function rangeHref(days: number, today: string) {
-  const [year, month, day] = today.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day));
-  date.setUTCDate(date.getUTCDate() - (days - 1));
-  const from = date.toISOString().slice(0, 10);
-  return `/admin/analytics?from=${from}&to=${today}`;
 }
 
 function number(value: number) {
@@ -41,29 +35,49 @@ function countryLabel(countryCode: string | null) {
 
 export default async function AnalyticsPage({ searchParams }: AnalyticsPageProps) {
   const [admin, params] = await Promise.all([requireAdmin(), searchParams]);
-  const range = getAnalyticsDateRange(firstValue(params.from), firstValue(params.to));
+  const range = getAnalyticsDateRange({
+    range: firstValue(params.range),
+    from: firstValue(params.from),
+    to: firstValue(params.to)
+  });
+  const rolling = range.selection === "24h";
+  const formatter = new Intl.DateTimeFormat("en-GB", {
+    timeZone: ANALYTICS_TIME_ZONE,
+    dateStyle: "medium",
+    timeStyle: rolling ? "short" : undefined
+  });
+  const rangeLabel = formatter.formatRange(range.from, rolling ? range.until : new Date(range.until.getTime() - 1));
   const report = await getAnalyticsReport(range);
 
   return (
     <>
       <AdminHeader admin={admin} />
       <main className="mx-auto max-w-6xl px-6 py-10 lg:px-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-bold uppercase">User analysis</p>
-            <h1 className="text-4xl font-black">Analytics</h1>
-          </div>
-          <p className="text-sm font-bold">{range.fromDate} — {range.toDate} MYT</p>
-        </div>
+        <p className="text-sm font-bold uppercase">User analysis</p>
+        <h1 className="text-4xl font-black">Analytics</h1>
 
-        <form className="mt-8 flex flex-wrap items-end gap-4 border border-items-blue p-4" method="get">
-          <label className="grid gap-2 text-sm font-bold">From<input className="border border-items-blue bg-transparent px-3 py-2" defaultValue={range.fromDate} name="from" type="date" /></label>
-          <label className="grid gap-2 text-sm font-bold">To<input className="border border-items-blue bg-transparent px-3 py-2" defaultValue={range.toDate} name="to" type="date" /></label>
-          <button className="bg-items-blue px-4 py-2 font-black text-items-white" type="submit">Apply</button>
-          <div className="flex gap-3 text-sm font-black">
-            {[7, 30, 90].map((days) => <Link key={days} href={rangeHref(days, range.toDate)}>{days} days</Link>)}
+        <section aria-labelledby="analytics-range" className="mt-8 border-y border-items-lineSoft py-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h2 id="analytics-range" className="font-black">Date range</h2>
+            <p className="text-sm tabular-nums">{rangeLabel} MYT</p>
           </div>
-        </form>
+          <div className="mt-3 flex flex-wrap items-start gap-2">
+            {[{ value: "24h", label: "Last 24 hours" }, ...ANALYTICS_DAY_PRESETS.map((days) => ({
+              value: `${days}d`, label: `Last ${days} days`
+            }))].map(({ value, label }) => (
+              <Link
+                key={value}
+                href={value === "24h" ? "/admin/analytics" : `/admin/analytics?range=${value}`}
+                scroll={false}
+                aria-current={range.selection === value ? "true" : undefined}
+                className="rounded-button border border-items-lineSoft px-3 py-2 text-sm font-bold hover:border-items-blue aria-[current=true]:border-items-blue aria-[current=true]:bg-items-blue aria-[current=true]:text-items-white"
+              >
+                {label}
+              </Link>
+            ))}
+            <AnalyticsCustomRange key={`${range.selection}-${range.fromDate}-${range.toDate}`} active={range.selection === "custom"} fromDate={range.fromDate} toDate={range.toDate} />
+          </div>
+        </section>
 
         <section className="mt-8 grid gap-5 md:grid-cols-2">
           <div className="border border-items-blue p-5"><p className="text-sm font-bold uppercase">Unique visitors</p><p className="mt-3 text-5xl font-black">{number(report.summary.uniqueVisitors)}</p></div>
