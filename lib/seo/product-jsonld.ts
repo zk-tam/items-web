@@ -1,17 +1,21 @@
 import type { CatalogItem } from "@/lib/catalog/types";
-import { siteUrl } from "../site-url";
+import { CANONICAL_ORIGIN } from "./constants";
 import { itemPrices } from "../catalog/pricing";
 
 export function productJsonLd(item: CatalogItem) {
+  const url = `${CANONICAL_ORIGIN}/products/${item.slug}`;
   const prices = itemPrices(item);
   const price = prices.find((candidate) => candidate.currency === "MYR") ?? prices[0];
   const images = item.media
     .filter((media) => media.mediaType === "image")
-    .map((media) => new URL(media.src, siteUrl).toString());
+    .map((media) => new URL(media.src, CANONICAL_ORIGIN).toString());
 
   return {
     "@context": "https://schema.org",
     "@type": "Product",
+    "@id": `${url}#product`,
+    url,
+    mainEntityOfPage: url,
     name: item.name,
     description: item.description,
     sku: item.slug,
@@ -24,7 +28,8 @@ export function productJsonLd(item: CatalogItem) {
       ? {
           offers: {
             "@type": "Offer",
-            url: `${siteUrl}/products/${item.slug}`,
+            url,
+            seller: { "@type": "Organization", name: "ITEMS", url: CANONICAL_ORIGIN },
             price: price.cents / 100,
             priceCurrency: price.currency,
             availability: item.stockCount === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",

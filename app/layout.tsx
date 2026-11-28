@@ -4,7 +4,7 @@ import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 import { CartProvider } from "@/components/cart/CartDrawer";
 import { SearchProvider } from "@/components/search/SearchDialog";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import { siteUrl } from "@/lib/site-url";
+import { CANONICAL_ORIGIN } from "@/lib/seo/constants";
 import "./globals.css";
 
 const avenir = localFont({
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     template: "%s | ITEMS"
   },
   description: siteDescription,
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(CANONICAL_ORIGIN),
   openGraph: {
     title: "ITEMS",
     description: siteDescription,

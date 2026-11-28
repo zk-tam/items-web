@@ -19,12 +19,18 @@ describe("product JSON-LD", () => {
       orderMessage: "Hello"
     });
 
+    expect(structuredData).toMatchObject({
+      "@id": "https://www.itemsart.com/products/item-name#product",
+      url: "https://www.itemsart.com/products/item-name",
+      mainEntityOfPage: "https://www.itemsart.com/products/item-name"
+    });
     expect(structuredData.offers).toMatchObject({
+      url: "https://www.itemsart.com/products/item-name",
       price: 1200,
       priceCurrency: "MYR",
       availability: "https://schema.org/InStock"
     });
-    expect(structuredData.image).toEqual(["http://localhost:3000/item.jpg"]);
+    expect(structuredData.image).toEqual(["https://www.itemsart.com/item.jpg"]);
   });
 
   it("escapes JSON-LD script content", () => {

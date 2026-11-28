@@ -1,6 +1,13 @@
 import type { Metadata } from "next";
 import type { CatalogArtist, CatalogItem } from "@/lib/catalog/types";
 
+const catalogRobots: Metadata["robots"] = {
+  index: true,
+  follow: true,
+  "max-image-preview": "large",
+  "max-snippet": -1
+};
+
 function valueOrFallback(value: string | undefined, fallback: string) {
   return value?.trim() || fallback;
 }
@@ -12,6 +19,7 @@ export function artistMetadata(artist: CatalogArtist): Metadata {
   return {
     title,
     description,
+    robots: catalogRobots,
     alternates: { canonical: `/artists/${artist.slug}` },
     openGraph: {
       type: "profile",
@@ -37,6 +45,7 @@ export function itemMetadata(item: CatalogItem): Metadata {
   return {
     title,
     description,
+    robots: catalogRobots,
     alternates: { canonical: `/products/${item.slug}` },
     openGraph: {
       type: "website",
