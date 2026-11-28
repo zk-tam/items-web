@@ -1,0 +1,71 @@
+.chart {
+  --visitor-line: #226c72;
+}
+
+.legendLine {
+  width: 1.6rem;
+  height: 0.5rem;
+  overflow: visible;
+}
+
+.visitorColor {
+  color: var(--visitor-line);
+}
+
+.plot {
+  container-type: size;
+}
+
+.guide {
+  transform: translateX(var(--cursor-x));
+}
+
+.inspection {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.plot:focus-within .inspection {
+  opacity: 1;
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border: 2.5px solid currentColor;
+  border-radius: 50%;
+  background: var(--items-surface);
+  transform: translate(calc(var(--cursor-x) - 50%), calc(var(--marker-y) - 50%));
+  box-shadow: 0 0 0 3px var(--items-surface);
+}
+
+.tooltip {
+  transform: translateX(clamp(0px, calc(var(--cursor-x) - 50%), calc(100cqw - 100%)));
+  width: min(11.5rem, 100%);
+  background: var(--items-surface);
+}
+
+@media (hover: hover) {
+  .plot:hover .inspection {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lines {
+    animation: traffic-reveal 650ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+  .inspection {
+    transition: opacity 140ms ease-out;
+  }
+
+}
+
+@keyframes traffic-reveal {
+  from { clip-path: inset(-6px 100% -6px -6px); }
+  to { clip-path: inset(-6px -6px -6px -6px); }
+}

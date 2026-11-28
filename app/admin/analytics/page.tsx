@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdminHeader } from "@/components/admin/AdminHeader";
+import { AnalyticsTrafficChart } from "@/components/admin/AnalyticsTrafficChart";
 import { AnalyticsCustomRange } from "@/components/admin/AnalyticsCustomRange";
 import { ANALYTICS_DAY_PRESETS, ANALYTICS_TIME_ZONE, getAnalyticsDateRange } from "@/lib/analytics/definitions";
 import { getAnalyticsReport } from "@/lib/analytics/repository";
@@ -83,6 +84,8 @@ export default async function AnalyticsPage({ searchParams }: AnalyticsPageProps
           <div className="border border-items-blue p-5"><p className="text-sm font-bold uppercase">Unique visitors</p><p className="mt-3 text-5xl font-black">{number(report.summary.uniqueVisitors)}</p></div>
           <div className="border border-items-blue p-5"><p className="text-sm font-bold uppercase">Page views</p><p className="mt-3 text-5xl font-black">{number(report.summary.pageViews)}</p></div>
         </section>
+
+        <AnalyticsTrafficChart key={`${range.from.getTime()}-${range.until.getTime()}`} points={report.traffic} hourly={report.hourly} />
 
         <section className="mt-10">
           <h2 className="text-2xl font-black">Pages</h2>

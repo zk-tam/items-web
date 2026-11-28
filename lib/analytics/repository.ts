@@ -28,7 +28,11 @@ type AnalyticsCountryRow = {
   uniqueVisitors: number;
 };
 
+export type AnalyticsTrafficPoint = AnalyticsSummaryRow & { start: Date };
+
 export type AnalyticsReport = {
+  traffic: AnalyticsTrafficPoint[];
+  hourly: boolean;
   summary: AnalyticsSummaryRow;
   pages: AnalyticsPageRow[];
   referrals: AnalyticsReferralRow[];
@@ -55,7 +59,23 @@ export async function recordAnalyticsPageView(input: {
 
 export async function getAnalyticsReport(range: AnalyticsDateRange): Promise<AnalyticsReport> {
   const values = [range.from, range.until];
-  const [summary, pages, referrals, countries] = await Promise.all([
+  const hourly = range.selection === "24h" || range.fromDate === range.toDate;
+  const [traffic, summary, pages, referrals, countries] = await Promise.all([
+    queryRows<AnalyticsTrafficPoint>(
+      `with counts as (
+         select date_bin($3::interval, occurred_at, $1::timestamptz) as start,
+                count(*)::integer as views, count(distinct visitor_hash)::integer as visitors
+         from analytics_page_views
+         where occurred_at >= $1 and occurred_at < $2
+         group by 1
+       )
+       select buckets.start, coalesce(counts.views, 0) as "pageViews",
+              coalesce(counts.visitors, 0) as "uniqueVisitors"
+       from generate_series($1::timestamptz, $2::timestamptz - $3::interval, $3::interval) as buckets(start)
+       left join counts using (start)
+       order by buckets.start`,
+      [...values, hourly ? "1 hour" : "24 hours"]
+    ),
     queryRow<AnalyticsSummaryRow>(
       `select count(*)::integer as "pageViews", count(distinct visitor_hash)::integer as "uniqueVisitors"
        from analytics_page_views
@@ -92,6 +112,8 @@ export async function getAnalyticsReport(range: AnalyticsDateRange): Promise<Ana
   ]);
 
   return {
+    traffic,
+    hourly,
     summary: summary ?? { pageViews: 0, uniqueVisitors: 0 },
     pages,
     referrals,
