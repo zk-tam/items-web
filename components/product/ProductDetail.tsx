@@ -3,6 +3,7 @@ import { ArtistBio } from "@/components/artist/ArtistBio";
 import { CatalogMediaGallery } from "@/components/catalog/CatalogMediaGallery";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { WhatsappOrderButton } from "@/components/ui/WhatsappOrderButton";
+import { LinkedText } from "@/components/ui/LinkedText";
 import { itemPriceLabels } from "@/lib/catalog/pricing";
 
 type ProductDetailProps = {
@@ -27,7 +28,7 @@ export function ProductDetail({ product, artists }: ProductDetailProps) {
             <h1 className="text-[20px] font-heavy">{product.name}</h1>
             {prices.length > 0 && <p className="text-[13px] font-heavy">{prices.join(" / ")}</p>}
           </div>
-          <p className="max-w-[640px] whitespace-pre-line text-[13px] font-medium">{product.description}</p>
+          <p className="max-w-[640px] whitespace-pre-line text-[13px] font-medium"><LinkedText>{product.description}</LinkedText></p>
 
           <ul className="space-y-2 text-[11px] font-medium">
             {product.specs.map((spec) => (

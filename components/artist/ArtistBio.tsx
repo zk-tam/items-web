@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { LinkedText } from "@/components/ui/LinkedText";
 import type { CatalogArtist as Artist } from "@/lib/catalog/types";
 
 type ArtistBioProps = {
@@ -35,7 +36,7 @@ export function ArtistBio({ artist }: ArtistBioProps) {
         ))}
       </div>
 
-      {artist.bio && <p className="mt-8 max-w-[680px] whitespace-pre-line text-[13px] font-medium">{artist.bio}</p>}
+      {artist.bio && <p className="mt-8 max-w-[680px] whitespace-pre-line text-[13px] font-medium"><LinkedText>{artist.bio}</LinkedText></p>}
     </section>
   );
 }

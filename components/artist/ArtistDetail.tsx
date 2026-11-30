@@ -3,6 +3,7 @@ import type { CatalogArtist as Artist, CatalogItem as Product } from "@/lib/cata
 import { CatalogMediaGallery } from "@/components/catalog/CatalogMediaGallery";
 import { getInstagramUrl, isInstagramUrl } from "@/lib/catalog/socials";
 import { ProductGrid } from "@/components/product/ProductGrid";
+import { LinkedText } from "@/components/ui/LinkedText";
 
 type ArtistDetailProps = {
   artist: Artist;
@@ -42,7 +43,7 @@ export function ArtistDetail({ artist, products }: ArtistDetailProps) {
               <h1 className="text-[24px] font-heavy">{artist.name}</h1>
               <p className="text-[16px] font-heavy">{artist.role}</p>
             </div>
-            {artist.bio && <p className="max-w-[640px] whitespace-pre-line text-[13px] font-medium">{artist.bio}</p>}
+            {artist.bio && <p className="max-w-[640px] whitespace-pre-line text-[13px] font-medium"><LinkedText>{artist.bio}</LinkedText></p>}
           </section>
 
           <div className="flex flex-wrap gap-x-8 gap-y-3 text-[13px] font-heavy">

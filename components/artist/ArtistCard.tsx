@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import type { CatalogArtist as Artist } from "@/lib/catalog/types";
 import { PlusMinusIconButton } from "@/components/ui/PlusMinusIconButton";
 import { ExpandableCardDetails } from "@/components/ui/ExpandableCardDetails";
+import { LinkedText } from "@/components/ui/LinkedText";
 
 type ArtistCardProps = {
   artist: Artist;
@@ -16,7 +17,6 @@ type ArtistCardProps = {
 export function ArtistCard({ artist, priority = false }: ArtistCardProps) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
-  const details = [artist.bio].filter(Boolean);
   const href = `/artists/${artist.slug}`;
 
   return (
@@ -73,11 +73,11 @@ export function ArtistCard({ artist, priority = false }: ArtistCardProps) {
         </div>
 
         <ExpandableCardDetails open={expanded} className="text-[15px] font-medium leading-snug lg:text-[10px]">
-          {details.map((detail) => (
-            <p key={detail} className="mb-4 whitespace-pre-line last:mb-0">
-              {detail}
+          {artist.bio && (
+            <p className="mb-4 whitespace-pre-line last:mb-0">
+              <LinkedText>{artist.bio}</LinkedText>
             </p>
-          ))}
+          )}
           <div className="mt-4 flex flex-wrap gap-x-7 gap-y-2 text-[14px] font-black leading-none lg:text-[10px]">
             {artist.links.map((link) => (
               <a key={link.label} href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} rel={link.href.startsWith("http") ? "noreferrer" : undefined}>
